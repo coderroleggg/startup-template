@@ -1,0 +1,221 @@
+/* PosterLab Design System Overrides */
+
+/* Reset and base styles for design system */
+.poster-lab-app {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography */
+.poster-lab-app h1, 
+.poster-lab-app h2, 
+.poster-lab-app h3 {
+  font-family: 'Bebas Neue', Arial, sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Override old app layout styles */
+.poster-lab-app .canvas-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background: transparent;
+}
+
+.poster-lab-app .canvas-container canvas {
+  border: 2px solid #D9D6CF;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  background: white;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Dark theme canvas */
+.poster-lab-app[data-theme="dark"] .canvas-container canvas {
+  border-color: #2A2B30;
+  background: #17181c;
+}
+
+/* Button overrides to match design system */
+.poster-lab-app button {
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.poster-lab-app button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.poster-lab-app button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Form elements */
+.poster-lab-app input,
+.poster-lab-app textarea,
+.poster-lab-app select {
+  font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.poster-lab-app input:focus,
+.poster-lab-app textarea:focus,
+.poster-lab-app select:focus {
+  outline: none;
+  border-color: #1F6FFF;
+  box-shadow: 0 0 0 2px rgba(31, 111, 255, 0.15);
+}
+
+/* Scrollbars */
+.poster-lab-app ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.poster-lab-app ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.poster-lab-app ::-webkit-scrollbar-thumb {
+  background: #D9D6CF;
+  border-radius: 3px;
+}
+
+.poster-lab-app[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #2A2B30;
+}
+
+.poster-lab-app ::-webkit-scrollbar-thumb:hover {
+  background: #1F6FFF;
+}
+
+/* Right panel scrolling styles */
+
+.poster-lab-app .right-panel .h-full.overflow-y-auto {
+  scrollbar-width: thin;
+  scrollbar-color: #D9D6CF transparent;
+}
+
+.poster-lab-app[data-theme="dark"] .right-panel .h-full.overflow-y-auto {
+  scrollbar-color: #2A2B30 transparent;
+}
+
+.poster-lab-app .right-panel .h-full.overflow-y-auto::-webkit-scrollbar {
+  width: 8px;
+}
+
+.poster-lab-app .right-panel .h-full.overflow-y-auto::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.poster-lab-app .right-panel .h-full.overflow-y-auto::-webkit-scrollbar-thumb {
+  background: #D9D6CF;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.poster-lab-app[data-theme="dark"] .right-panel .h-full.overflow-y-auto::-webkit-scrollbar-thumb {
+  background: #2A2B30;
+  background-clip: content-box;
+}
+
+.poster-lab-app .right-panel .h-full.overflow-y-auto::-webkit-scrollbar-thumb:hover {
+  background: #1F6FFF;
+  background-clip: content-box;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .poster-lab-app .main-grid {
+    grid-template-columns: 72px 1fr 320px;
+    gap: 4px;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .poster-lab-app .main-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+  }
+  
+  .poster-lab-app .left-rail {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px;
+  }
+  
+  .poster-lab-app .right-panel {
+    order: 3;
+    position: relative !important;
+    height: auto !important;
+  }
+  
+  .poster-lab-app .right-panel .h-full.overflow-y-auto {
+    height: auto !important;
+    overflow-y: visible !important;
+  }
+}
+
+/* Animation keyframes */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Utility classes */
+.poster-lab-app .animate-pulse {
+  animation: pulse 2s infinite;
+}
+
+.poster-lab-app .animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Loading states */
+.poster-lab-app .loading {
+  position: relative;
+  pointer-events: none;
+}
+
+.poster-lab-app .loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(246, 243, 238, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+}
+
+.poster-lab-app[data-theme="dark"] .loading::after {
+  background: rgba(15, 15, 17, 0.8);
+}
+
+/* Focus indicators */
+.poster-lab-app *:focus {
+  outline: 2px solid #1F6FFF;
+  outline-offset: 2px;
+}
+
+.poster-lab-app button:focus,
+.poster-lab-app input:focus,
+.poster-lab-app textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(31, 111, 255, 0.2);
+}
