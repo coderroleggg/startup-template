@@ -4,9 +4,13 @@ import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import AnimatedSection from "@/components/AnimatedSection";
 import TransactionTable, { type Transaction } from "@/components/TransactionTable";
-import { apiClient } from "@/lib/api";
+import { apiClient, type PaginatedResponse, toNumber } from "@/lib/api";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { Link } from "@/i18n/navigation";
+
+interface RawTransaction extends Omit<Transaction, "amount"> {
+  amount: number | string;
+}
 
 export default function TransactionsPage() {
   const t = useTranslations("transactions");
@@ -23,11 +27,16 @@ export default function TransactionsPage() {
 
     async function load() {
       setLoading(true);
-      const result = await apiClient.get<Transaction[]>(
+      const result = await apiClient.get<PaginatedResponse<RawTransaction>>(
         `/transactions?page=${page}&per_page=${perPage}`
       );
       if (result.data) {
-        setTransactions(result.data);
+        setTransactions(
+          result.data.items.map((tx) => ({
+            ...tx,
+            amount: toNumber(tx.amount),
+          }))
+        );
       }
       setLoading(false);
     }

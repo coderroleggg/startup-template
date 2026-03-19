@@ -1,6 +1,6 @@
 "use client";
 
-import { apiClient } from "./api";
+import { apiClient, toNumber } from "./api";
 
 export interface User {
   id: number;
@@ -8,6 +8,10 @@ export interface User {
   name: string | null;
   profile_picture: string | null;
   available_credits: number;
+}
+
+interface RawUser extends Omit<User, "available_credits"> {
+  available_credits: number | string;
 }
 
 export interface AuthState {
@@ -92,15 +96,25 @@ export async function refreshTokens(): Promise<boolean> {
 export async function fetchUser(): Promise<User | null> {
   if (!getToken()) return null;
 
-  const result = await apiClient.get<User>("/auth/me");
-  if (result.data) return result.data;
+  const result = await apiClient.get<RawUser>("/auth/me");
+  if (result.data) {
+    return {
+      ...result.data,
+      available_credits: toNumber(result.data.available_credits),
+    };
+  }
 
   if (result.status === 401) {
     // Try refresh
     const refreshed = await refreshTokens();
     if (refreshed) {
-      const retryResult = await apiClient.get<User>("/auth/me");
-      if (retryResult.data) return retryResult.data;
+      const retryResult = await apiClient.get<RawUser>("/auth/me");
+      if (retryResult.data) {
+        return {
+          ...retryResult.data,
+          available_credits: toNumber(retryResult.data.available_credits),
+        };
+      }
     }
     removeTokens();
   }

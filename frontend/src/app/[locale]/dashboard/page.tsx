@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import AnimatedSection from "@/components/AnimatedSection";
 import TransactionTable, { type Transaction } from "@/components/TransactionTable";
 import JobStatusBadge from "@/components/JobStatusBadge";
-import { apiClient } from "@/lib/api";
+import { apiClient, type PaginatedResponse, toNumber } from "@/lib/api";
 import { useAuth } from "@/lib/hooks/useAuth";
 
 interface Job {
@@ -16,6 +16,14 @@ interface Job {
   status: "queued" | "in_progress" | "completed" | "failed" | "cancelled";
   created_at: string;
   required_credits: number;
+}
+
+interface RawJob extends Omit<Job, "required_credits"> {
+  required_credits: number | string | null;
+}
+
+interface RawTransaction extends Omit<Transaction, "amount"> {
+  amount: number | string;
 }
 
 interface DashboardStats {
@@ -45,19 +53,30 @@ export default function DashboardPage() {
     async function load() {
       setLoading(true);
       const [txResult, jobsResult] = await Promise.all([
-        apiClient.get<Transaction[]>("/transactions?per_page=5"),
-        apiClient.get<Job[]>("/jobs?per_page=5"),
+        apiClient.get<PaginatedResponse<RawTransaction>>("/transactions?per_page=5"),
+        apiClient.get<PaginatedResponse<RawJob>>("/jobs?per_page=5"),
       ]);
 
-      if (txResult.data) setTransactions(txResult.data);
+      if (txResult.data) {
+        setTransactions(
+          txResult.data.items.map((tx) => ({
+            ...tx,
+            amount: toNumber(tx.amount),
+          }))
+        );
+      }
+
       if (jobsResult.data) {
-        setJobs(jobsResult.data);
-        const all = jobsResult.data;
+        const all = jobsResult.data.items.map((job) => ({
+          ...job,
+          required_credits: toNumber(job.required_credits),
+        }));
+        setJobs(all);
         setStats({
           total_jobs: all.length,
           completed_jobs: all.filter((j) => j.status === "completed").length,
           active_jobs: all.filter((j) => j.status === "in_progress" || j.status === "queued").length,
-          total_spent: all.reduce((sum, j) => sum + (j.required_credits || 0), 0),
+          total_spent: all.reduce((sum, j) => sum + j.required_credits, 0),
         });
       }
 

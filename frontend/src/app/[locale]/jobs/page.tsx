@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { motion } from "framer-motion";
 import AnimatedSection from "@/components/AnimatedSection";
 import JobStatusBadge from "@/components/JobStatusBadge";
-import { apiClient } from "@/lib/api";
+import { apiClient, type PaginatedResponse, toNumber } from "@/lib/api";
 import { useAuth } from "@/lib/hooks/useAuth";
 
 interface Job {
@@ -16,6 +16,10 @@ interface Job {
   created_at: string;
   updated_at: string;
   required_credits: number;
+}
+
+interface RawJob extends Omit<Job, "required_credits"> {
+  required_credits: number | string | null;
 }
 
 export default function JobsPage() {
@@ -30,8 +34,15 @@ export default function JobsPage() {
 
     async function load() {
       setLoading(true);
-      const result = await apiClient.get<Job[]>("/jobs");
-      if (result.data) setJobs(result.data);
+      const result = await apiClient.get<PaginatedResponse<RawJob>>("/jobs");
+      if (result.data) {
+        setJobs(
+          result.data.items.map((job) => ({
+            ...job,
+            required_credits: toNumber(job.required_credits),
+          }))
+        );
+      }
       setLoading(false);
     }
 
