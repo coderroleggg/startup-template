@@ -4,12 +4,13 @@ import hashlib
 import hmac
 import json
 from decimal import Decimal
+from typing import cast
 
 from beartype import beartype
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.config import settings
-from app.dependencies import CurrentUser, DbSession
+from app.dependencies import CurrentUser, DbSessionDep
 from app.schemas.payment import GenerateLinkRequest, GenerateLinkResponse, PaymentPackage
 from app.services.credits import check_transaction_exists, create_credit
 from app.services.payments import (
@@ -43,7 +44,7 @@ async def list_packages() -> list[PaymentPackage]:
 async def generate_payment_link(
     data: GenerateLinkRequest,
     current_user: CurrentUser,
-    db: DbSession,  # noqa: ARG001
+    db: DbSessionDep,  # noqa: ARG001
 ) -> GenerateLinkResponse:
     """Create a payment session based on currency.
 
@@ -95,7 +96,7 @@ async def generate_payment_link(
 
 @router.post("/webhook/yookassa", status_code=status.HTTP_200_OK)
 @beartype
-async def yookassa_webhook(request: Request, db: DbSession) -> dict[str, str]:
+async def yookassa_webhook(request: Request, db: DbSessionDep) -> dict[str, str]:
     """Handle YooKassa payment webhook.
 
     Validates payment status via API, checks transaction_id dedup,
@@ -126,12 +127,19 @@ async def yookassa_webhook(request: Request, db: DbSession) -> dict[str, str]:
         return {"status": "already_processed"}
 
     # Extract metadata
-    metadata = payment_data.get("metadata", {})
-    user_id_str = metadata.get("user_id")
-    credits_str = metadata.get("credits")
-    package_id = metadata.get("package_id", "unknown")
+    metadata_value = payment_data.get("metadata")
+    if not isinstance(metadata_value, dict):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Missing metadata in payment",
+        )
 
-    if user_id_str is None or credits_str is None:
+    metadata = cast(dict[str, object], metadata_value)
+    user_id_value = metadata.get("user_id")
+    credits_value = metadata.get("credits")
+    package_id_value = metadata.get("package_id", "unknown")
+
+    if not isinstance(user_id_value, str) or not isinstance(credits_value, str):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Missing metadata in payment",
@@ -139,10 +147,10 @@ async def yookassa_webhook(request: Request, db: DbSession) -> dict[str, str]:
 
     await create_credit(
         db,
-        user_id=int(user_id_str),
-        amount=Decimal(credits_str),
+        user_id=int(user_id_value),
+        amount=Decimal(credits_value),
         credit_type="PURCHASED",
-        description=f"Purchased credits ({package_id} plan) via YooKassa",
+        description=f"Purchased credits ({str(package_id_value)} plan) via YooKassa",
         transaction_id=payment_id,
     )
 
@@ -151,7 +159,7 @@ async def yookassa_webhook(request: Request, db: DbSession) -> dict[str, str]:
 
 @router.post("/webhook/lemonsqueezy", status_code=status.HTTP_200_OK)
 @beartype
-async def lemonsqueezy_webhook(request: Request, db: DbSession) -> dict[str, str]:
+async def lemonsqueezy_webhook(request: Request, db: DbSessionDep) -> dict[str, str]:
     """Handle LemonSqueezy payment webhook.
 
     Validates signature, checks transaction_id dedup,
@@ -194,14 +202,19 @@ async def lemonsqueezy_webhook(request: Request, db: DbSession) -> dict[str, str
         return {"status": "already_processed"}
 
     # Extract custom data from checkout
-    attributes = data.get("attributes", {})
-    custom_data = meta.get("custom_data", {})
+    custom_data_value = meta.get("custom_data", {})
+    if not isinstance(custom_data_value, dict):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Missing custom data in webhook",
+        )
 
-    user_id_str = custom_data.get("user_id")
-    credits_str = custom_data.get("credits")
-    package_id = custom_data.get("package_id", "unknown")
+    custom_data = cast(dict[str, object], custom_data_value)
+    user_id_value = custom_data.get("user_id")
+    credits_value = custom_data.get("credits")
+    package_id_value = custom_data.get("package_id", "unknown")
 
-    if user_id_str is None or credits_str is None:
+    if not isinstance(user_id_value, str) or not isinstance(credits_value, str):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Missing custom data in webhook",
@@ -209,10 +222,10 @@ async def lemonsqueezy_webhook(request: Request, db: DbSession) -> dict[str, str
 
     await create_credit(
         db,
-        user_id=int(user_id_str),
-        amount=Decimal(credits_str),
+        user_id=int(user_id_value),
+        amount=Decimal(credits_value),
         credit_type="PURCHASED",
-        description=f"Purchased credits ({package_id} plan) via LemonSqueezy",
+        description=f"Purchased credits ({str(package_id_value)} plan) via LemonSqueezy",
         transaction_id=f"ls_{order_id}",
     )
 

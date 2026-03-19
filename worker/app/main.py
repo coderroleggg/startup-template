@@ -1,3 +1,5 @@
+# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
+
 from __future__ import annotations
 
 import asyncio
@@ -8,7 +10,7 @@ import sys
 from beartype import beartype
 
 from app.config import settings
-from app.database import dispose_engine
+from app.database import close_pool, get_pool
 from app.services.job_picker import pick_available_jobs
 from app.services.job_executor import execute_job
 
@@ -18,6 +20,31 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 logger = logging.getLogger(__name__)
+
+
+@beartype
+async def wait_for_schema() -> None:
+    """Wait until the backend has applied the required database schema."""
+    while True:
+        try:
+            pool = await get_pool()
+            async with pool.acquire() as connection:
+                is_ready = await connection.fetchval(
+                    """
+                    SELECT
+                        to_regclass('public.users') IS NOT NULL
+                        AND to_regclass('public.credits') IS NOT NULL
+                        AND to_regclass('public.jobs') IS NOT NULL
+                    """
+                )
+            if bool(is_ready):
+                logger.info("Database schema is ready")
+                return
+        except Exception:
+            logger.exception("Failed to check database schema readiness")
+
+        logger.info("Waiting for backend SQL migrations to finish...")
+        await asyncio.sleep(1)
 
 
 @beartype
@@ -48,6 +75,7 @@ async def worker_loop() -> None:
         settings.max_concurrent_jobs,
         settings.max_retries,
     )
+    await wait_for_schema()
 
     while not shutdown_event.is_set():
         # Clean up completed tasks
@@ -92,7 +120,7 @@ async def worker_loop() -> None:
         logger.info("Waiting for %d running job(s) to finish...", len(running_tasks))
         await asyncio.gather(*running_tasks, return_exceptions=True)
 
-    await dispose_engine()
+    await close_pool()
     logger.info("Worker shut down cleanly")
 
 

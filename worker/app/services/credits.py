@@ -1,48 +1,49 @@
+# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
+
 from __future__ import annotations
 
 import logging
 from decimal import Decimal
+from typing import cast
 
 from beartype import beartype
-from sqlalchemy import func, select
 
-from app.database import async_session_factory
-from app.models.credit import Credit, CreditType
+from app.database import get_pool
+from app.models.credit import CreditType
 
 logger = logging.getLogger(__name__)
 
 
 @beartype
-async def deduct_credits(
+async def create_job_credit(
     user_id: int,
-    amount: float,
+    amount: Decimal,
     job_id: str,
     description: str,
 ) -> None:
-    """Insert a negative credit transaction for a completed job.
-
-    Follows the ledger-style accounting model: every balance change
-    is a signed row. Deductions are negative amounts with type=JOB.
-
-    Args:
-        user_id: The user whose credits to deduct.
-        amount: The positive number of credits used (will be stored as negative).
-        job_id: The job ID this deduction is linked to.
-        description: Human-readable reason for the deduction.
-    """
-    async with async_session_factory() as session:
-        async with session.begin():
-            credit = Credit(
-                user_id=user_id,
-                amount=Decimal(str(-amount)),
-                type=CreditType.JOB.value,
-                description=description,
-                job_id=job_id,
+    """Insert a signed credit transaction for a job."""
+    pool = await get_pool()
+    async with pool.acquire() as connection:
+        await connection.execute(
+            """
+            INSERT INTO credits (
+                user_id,
+                amount,
+                type,
+                description,
+                job_id
             )
-            session.add(credit)
+            VALUES ($1, $2, $3, $4, $5)
+            """,
+            user_id,
+            amount,
+            CreditType.JOB.value,
+            description,
+            job_id,
+        )
 
     logger.info(
-        "Deducted %.6f credits from user %d for job %s",
+        "Created job credit entry amount=%s user=%d job=%s",
         amount,
         user_id,
         job_id,
@@ -51,21 +52,15 @@ async def deduct_credits(
 
 @beartype
 async def get_user_balance(user_id: int) -> Decimal:
-    """Get the current credit balance for a user.
-
-    Balance is always computed as SUM(amount) over all credit rows --
-    never stored as a separate mutable column.
-
-    Args:
-        user_id: The user whose balance to query.
-
-    Returns:
-        The total credit balance (may be negative if over-spent).
-    """
-    async with async_session_factory() as session:
-        result = await session.execute(
-            select(func.coalesce(func.sum(Credit.amount), Decimal("0")))
-            .where(Credit.user_id == user_id)
+    """Get the current credit balance for a user."""
+    pool = await get_pool()
+    async with pool.acquire() as connection:
+        value = await connection.fetchval(
+            """
+            SELECT COALESCE(SUM(amount), 0)
+            FROM credits
+            WHERE user_id = $1
+            """,
+            user_id,
         )
-        balance: Decimal = result.scalar_one()
-        return balance
+    return cast(Decimal, value)

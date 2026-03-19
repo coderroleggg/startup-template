@@ -131,7 +131,7 @@ async def create_lemonsqueezy_checkout(
 
 
 @beartype
-async def verify_yookassa_payment(payment_id: str) -> dict[str, str]:
+async def verify_yookassa_payment(payment_id: str) -> dict[str, object]:
     """Fetch a YooKassa payment by ID to verify its status."""
     auth_string = f"{settings.yookassa_shop_id}:{settings.yookassa_secret_key}"
     auth_b64 = base64.b64encode(auth_string.encode()).decode()
@@ -145,5 +145,5 @@ async def verify_yookassa_payment(payment_id: str) -> dict[str, str]:
             },
         )
         response.raise_for_status()
-        data: dict[str, str] = response.json()
+        data: dict[str, object] = response.json()
     return data

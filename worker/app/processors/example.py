@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from decimal import Decimal
 
 from beartype import beartype
 
@@ -29,6 +30,6 @@ class ExampleProcessor(BaseProcessor):
 
         return ProcessorResult(
             result_data=result_data,
-            credits_used=0.1,
+            credits_used=Decimal("0.1"),
             next_jobs=None,
         )

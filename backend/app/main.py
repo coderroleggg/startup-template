@@ -8,18 +8,20 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.database import close_pool
+from app.migrations import run_sql_migrations
 from app.routers import auth, jobs, llms, payments, transactions
 
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-    """Create database tables on startup."""
-    from app.database import engine, Base
-    from app.models import User, Credit, Job, UserToken  # noqa: F401
-
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    yield
+    """Apply SQL migrations on startup and close the pool on shutdown."""
+    _ = application
+    await run_sql_migrations(settings.database_url)
+    try:
+        yield
+    finally:
+        await close_pool()
 
 
 @beartype
@@ -34,7 +36,7 @@ def create_app() -> FastAPI:
 
     # CORS middleware
     application.add_middleware(
-        CORSMiddleware,  # type: ignore[arg-type]
+        CORSMiddleware,
         allow_origins=settings.get_cors_origins(),
         allow_credentials=True,
         allow_methods=["*"],

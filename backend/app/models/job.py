@@ -2,56 +2,53 @@ from __future__ import annotations
 
 import datetime
 from decimal import Decimal
-from typing import Any
+from dataclasses import dataclass
+from typing import cast
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text, func
-from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from app.database import Base
+from beartype import beartype
 
 
-class Job(Base):
-    """Async job model with retry and pipeline support."""
+@dataclass
+class Job:
+    """Async job DTO."""
 
-    __tablename__ = "jobs"
+    id: str
+    type: str
+    status: str
+    user_id: int
+    pipeline_id: str | None
+    input_data: dict[str, object]
+    result_data: dict[str, object] | None
+    error_message: str | None
+    dependent_on_jobs: list[str] | None
+    retry_count: int
+    next_retry_at: datetime.datetime | None
+    required_credits: Decimal | None
+    is_active: bool
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    completed_at: datetime.datetime | None
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    type: Mapped[str] = mapped_column(String(100), nullable=False)
-    status: Mapped[str] = mapped_column(
-        String(50), nullable=False, default="queued", index=True
+
+@beartype
+def job_from_row(row: object) -> Job:
+    """Map a database row to a job DTO."""
+    record = cast(dict[str, object], row)
+    return Job(
+        id=cast(str, record["id"]),
+        type=cast(str, record["type"]),
+        status=cast(str, record["status"]),
+        user_id=cast(int, record["user_id"]),
+        pipeline_id=cast(str | None, record["pipeline_id"]),
+        input_data=cast(dict[str, object], record["input_data"]),
+        result_data=cast(dict[str, object] | None, record["result_data"]),
+        error_message=cast(str | None, record["error_message"]),
+        dependent_on_jobs=cast(list[str] | None, record["dependent_on_jobs"]),
+        retry_count=cast(int, record["retry_count"]),
+        next_retry_at=cast(datetime.datetime | None, record["next_retry_at"]),
+        required_credits=cast(Decimal | None, record["required_credits"]),
+        is_active=cast(bool, record["is_active"]),
+        created_at=cast(datetime.datetime, record["created_at"]),
+        updated_at=cast(datetime.datetime, record["updated_at"]),
+        completed_at=cast(datetime.datetime | None, record["completed_at"]),
     )
-    user_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("users.id"), nullable=False, index=True
-    )
-    pipeline_id: Mapped[str | None] = mapped_column(
-        String(36), nullable=True, index=True
-    )
-
-    input_data: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
-    result_data: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
-    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
-
-    dependent_on_jobs: Mapped[list[str] | None] = mapped_column(JSONB, nullable=True)
-
-    retry_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    next_retry_at: Mapped[datetime.datetime | None] = mapped_column(
-        DateTime, nullable=True, index=True
-    )
-
-    required_credits: Mapped[Decimal | None] = mapped_column(
-        Numeric(18, 6), nullable=True
-    )
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-
-    created_at: Mapped[datetime.datetime] = mapped_column(
-        DateTime, server_default=func.now(), nullable=False
-    )
-    updated_at: Mapped[datetime.datetime] = mapped_column(
-        DateTime, server_default=func.now(), onupdate=func.now(), nullable=False
-    )
-    completed_at: Mapped[datetime.datetime | None] = mapped_column(
-        DateTime, nullable=True
-    )
-
-    user: Mapped["User"] = relationship("User", back_populates="jobs")  # noqa: F821

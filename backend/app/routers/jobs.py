@@ -5,7 +5,7 @@ from decimal import Decimal
 from beartype import beartype
 from fastapi import APIRouter, HTTPException, Query, status
 
-from app.dependencies import CurrentUser, DbSession
+from app.dependencies import CurrentUser, DbSessionDep
 from app.schemas.job import (
     CostEstimateResponse,
     JobCreate,
@@ -20,6 +20,7 @@ from app.services.jobs import (
     get_job,
     get_user_jobs,
 )
+from app.services.users import lock_user
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
@@ -29,7 +30,7 @@ router = APIRouter(prefix="/jobs", tags=["jobs"])
 async def create_new_job(
     data: JobCreate,
     current_user: CurrentUser,
-    db: DbSession,
+    db: DbSessionDep,
 ) -> JobResponse:
     """Create a new job after verifying the user has sufficient credits.
 
@@ -38,6 +39,7 @@ async def create_new_job(
     required = data.required_credits if data.required_credits is not None else Decimal("1.0")
 
     # Pre-execution balance check
+    await lock_user(db, current_user.id)
     balance = await get_user_total_credits(db, current_user.id)
     if balance < required:
         raise HTTPException(
@@ -77,7 +79,7 @@ async def create_new_job(
 @beartype
 async def list_jobs(
     current_user: CurrentUser,
-    db: DbSession,
+    db: DbSessionDep,
     page: int = Query(default=1, ge=1, description="Page number"),
     per_page: int = Query(default=20, ge=1, le=100, description="Items per page"),
 ) -> JobListResponse:
@@ -102,7 +104,7 @@ async def list_jobs(
 async def get_job_detail(
     job_id: str,
     current_user: CurrentUser,
-    db: DbSession,
+    db: DbSessionDep,
 ) -> JobResponse:
     """Return a single job by ID (must belong to the current user)."""
     job = await get_job(db, job_id)
@@ -119,7 +121,7 @@ async def get_job_detail(
 async def cancel_user_job(
     job_id: str,
     current_user: CurrentUser,
-    db: DbSession,
+    db: DbSessionDep,
 ) -> JobResponse:
     """Cancel a job by setting is_active=False."""
     job = await get_job(db, job_id)
@@ -135,7 +137,7 @@ async def cancel_user_job(
             detail=f"Cannot cancel a job with status '{job.status}'",
         )
 
-    job = await cancel_job(db, job)
+    job = await cancel_job(db, job.id)
     return JobResponse.model_validate(job)
 
 
@@ -144,7 +146,7 @@ async def cancel_user_job(
 async def get_cost_estimate(
     job_id: str,
     current_user: CurrentUser,
-    db: DbSession,
+    db: DbSessionDep,
 ) -> CostEstimateResponse:
     """Return the estimated cost of a job and whether the user can afford it."""
     job = await get_job(db, job_id)
@@ -154,7 +156,7 @@ async def get_cost_estimate(
             detail="Job not found",
         )
 
-    estimated = await estimate_job_cost(db, job)
+    estimated = await estimate_job_cost(job)
     available = await get_user_total_credits(db, current_user.id)
 
     return CostEstimateResponse(

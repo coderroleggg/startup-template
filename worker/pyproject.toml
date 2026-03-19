@@ -8,7 +8,6 @@ dependencies = [
     "asyncpg>=0.31.0",
     "beartype>=0.22.9",
     "pydantic-settings>=2.13.1",
-    "sqlalchemy[asyncio]>=2.0.48",
 ]
 
 [dependency-groups]

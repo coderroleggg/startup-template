@@ -1,20 +1,17 @@
+# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
+
 from __future__ import annotations
 
 import logging
 
 from beartype import beartype
-from sqlalchemy import text, update
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import async_session_factory
-from app.models.job import Job, JobStatus
+from app.database import get_pool
+from app.models.job import Job, JobStatus, job_from_row
 
 logger = logging.getLogger(__name__)
 
-# Raw SQL for job picking with dependency resolution.
-# This query finds QUEUED jobs that are active, past their retry delay,
-# and whose dependencies (if any) are all COMPLETED.
-PICK_JOBS_QUERY = text("""
+PICK_JOB_IDS_QUERY = """
     SELECT id
     FROM jobs
     WHERE status = 'queued'
@@ -30,49 +27,61 @@ PICK_JOBS_QUERY = text("""
           )
       )
     ORDER BY created_at ASC
-    LIMIT :limit
-""")
+    LIMIT $1
+"""
+
+SELECT_JOBS_BY_IDS_QUERY = """
+    SELECT
+        id,
+        type,
+        status,
+        user_id,
+        pipeline_id,
+        input_data,
+        result_data,
+        error_message,
+        dependent_on_jobs,
+        retry_count,
+        next_retry_at,
+        is_active,
+        required_credits,
+        created_at,
+        updated_at,
+        completed_at
+    FROM jobs
+    WHERE id = ANY($1::VARCHAR[])
+"""
 
 
 @beartype
 async def pick_available_jobs(limit: int) -> list[Job]:
-    """Pick up to `limit` queued jobs and atomically set them to IN_PROGRESS.
-
-    The two-step approach (SELECT then UPDATE) is safe because this worker
-    is the only consumer -- there are no race conditions with a single worker.
-
-    Args:
-        limit: Maximum number of jobs to pick.
-
-    Returns:
-        List of Job objects that have been transitioned to IN_PROGRESS.
-    """
+    """Pick queued jobs and mark them as in progress."""
     if limit <= 0:
         return []
 
-    picked_jobs: list[Job] = []
-
-    async with async_session_factory() as session:
-        async with session.begin():
-            # Step 1: Find eligible job IDs
-            result = await session.execute(PICK_JOBS_QUERY, {"limit": limit})
-            job_ids = [row[0] for row in result.fetchall()]
-
+    pool = await get_pool()
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            id_rows = await connection.fetch(PICK_JOB_IDS_QUERY, limit)
+            job_ids = [str(row["id"]) for row in id_rows]
             if not job_ids:
                 return []
 
-            # Step 2: Mark them as IN_PROGRESS
-            await session.execute(
-                update(Job)
-                .where(Job.id.in_(job_ids))
-                .values(status=JobStatus.IN_PROGRESS.value)
+            await connection.execute(
+                """
+                UPDATE jobs
+                SET
+                    status = $2,
+                    updated_at = NOW()
+                WHERE id = ANY($1::VARCHAR[])
+                """,
+                job_ids,
+                JobStatus.IN_PROGRESS.value,
             )
 
-        # Step 3: Re-fetch the full job objects after commit
-        for job_id in job_ids:
-            job = await session.get(Job, job_id)
-            if job is not None:
-                picked_jobs.append(job)
+            rows = await connection.fetch(SELECT_JOBS_BY_IDS_QUERY, job_ids)
 
+    rows_by_id = {str(row["id"]): row for row in rows}
+    picked_jobs = [job_from_row(rows_by_id[job_id]) for job_id in job_ids]
     logger.info("Picked %d job(s): %s", len(picked_jobs), job_ids)
     return picked_jobs

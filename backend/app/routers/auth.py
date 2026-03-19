@@ -7,12 +7,9 @@ from urllib.parse import urlencode
 from beartype import beartype
 from fastapi import APIRouter, HTTPException, status
 from fastapi.responses import RedirectResponse
-from sqlalchemy import select
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.config import settings
-from app.dependencies import CurrentUser, DbSession
-from app.models.user import User, UserToken
+from app.dependencies import CurrentUser, DbSessionDep
 from app.schemas.user import GoogleCallbackRequest, RefreshTokenRequest, Token, UserResponse
 from app.services.auth import (
     create_access_token,
@@ -23,6 +20,14 @@ from app.services.auth import (
     get_refresh_token_expiry,
 )
 from app.services.credits import create_credit, get_user_total_credits, user_has_credits
+from app.services.users import (
+    create_user_token,
+    delete_user_token_by_id,
+    delete_user_tokens_by_user_id,
+    get_user_token_by_refresh_token,
+    update_user_token_pair,
+    upsert_google_user,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -58,86 +63,52 @@ async def google_callback_redirect(code: str, state: str | None = None) -> Redir
 
 @router.post("/google/callback", response_model=Token)
 @beartype
-async def google_callback_exchange(data: GoogleCallbackRequest, db: DbSession) -> Token:
-    """Exchange Google OAuth code for JWT tokens.
-
-    Upserts the user (creates if new, updates name/picture/google_id if existing).
-    Grants 0.5 REGULAR credits to new users.
-    """
+async def google_callback_exchange(data: GoogleCallbackRequest, db: DbSessionDep) -> Token:
+    """Exchange Google OAuth code for JWT tokens."""
     try:
         google_user = await exchange_google_code(data.code)
-    except Exception:
+    except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Failed to exchange Google authorization code",
-        )
+        ) from exc
 
-    email = google_user["email"]
-    name = google_user["name"]
-    picture = google_user["picture"]
-    google_id = google_user["id"]
-
-    # Upsert: INSERT ... ON CONFLICT (email) DO UPDATE
-    stmt = (
-        pg_insert(User)
-        .values(
-            email=email,
-            name=name,
-            profile_picture=picture,
-            google_id=google_id,
-            is_active=True,
-        )
-        .on_conflict_do_update(
-            index_elements=[User.email],
-            set_={
-                "name": name,
-                "profile_picture": picture,
-                "google_id": google_id,
-                "updated_at": datetime.datetime.now(datetime.UTC),
-            },
-        )
-        .returning(User.id, User.email, User.is_active)
+    user = await upsert_google_user(
+        db,
+        email=google_user["email"],
+        name=google_user["name"],
+        profile_picture=google_user["picture"],
+        google_id=google_user["id"],
     )
 
-    result = await db.execute(stmt)
-    row = result.one()
-    user_id: int = row.id
-    user_email: str = row.email
-
-    # Grant initial credits if this is a brand-new user (no existing credits)
-    has_credits = await user_has_credits(db, user_id)
-    if not has_credits:
+    if not await user_has_credits(db, user.id):
         await create_credit(
             db,
-            user_id=user_id,
+            user_id=user.id,
             amount=INITIAL_CREDITS,
             credit_type="REGULAR",
             description="Welcome bonus - initial credits",
         )
 
-    # Create token pair
-    access_token = create_access_token(data={"sub": user_email})
-    refresh_token = create_refresh_token(email=user_email)
+    access_token = create_access_token(data={"sub": user.email})
+    refresh_token = create_refresh_token(email=user.email)
 
-    # Store tokens in DB
-    user_token = UserToken(
-        user_id=user_id,
+    await create_user_token(
+        db,
+        user_id=user.id,
         access_token=access_token,
         expires_at=get_access_token_expiry(),
         refresh_token=refresh_token,
         refresh_token_expires_at=get_refresh_token_expiry(),
     )
-    db.add(user_token)
-    await db.flush()
 
     return Token(access_token=access_token, refresh_token=refresh_token)
 
 
 @router.post("/refresh", response_model=Token)
 @beartype
-async def refresh_tokens(data: RefreshTokenRequest, db: DbSession) -> Token:
+async def refresh_tokens(data: RefreshTokenRequest, db: DbSessionDep) -> Token:
     """Refresh an expired access token using a valid refresh token."""
-    # Decode and validate the refresh JWT
     payload = decode_access_token(data.refresh_token)
     if payload is None:
         raise HTTPException(
@@ -145,8 +116,7 @@ async def refresh_tokens(data: RefreshTokenRequest, db: DbSession) -> Token:
             detail="Invalid refresh token",
         )
 
-    token_type = payload.get("type")
-    if token_type != "refresh":
+    if payload.get("type") != "refresh":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid token type",
@@ -159,12 +129,7 @@ async def refresh_tokens(data: RefreshTokenRequest, db: DbSession) -> Token:
             detail="Invalid refresh token payload",
         )
 
-    # Check the refresh token exists in DB and is not expired
-    result = await db.execute(
-        select(UserToken).where(UserToken.refresh_token == data.refresh_token)
-    )
-    token_row = result.scalars().first()
-
+    token_row = await get_user_token_by_refresh_token(db, data.refresh_token)
     if token_row is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -172,31 +137,30 @@ async def refresh_tokens(data: RefreshTokenRequest, db: DbSession) -> Token:
         )
 
     if token_row.refresh_token_expires_at < datetime.datetime.now(datetime.UTC):
-        # Clean up expired token
-        await db.delete(token_row)
-        await db.flush()
+        await delete_user_token_by_id(db, token_row.id)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Refresh token has expired",
         )
 
-    # Generate new token pair
     new_access_token = create_access_token(data={"sub": email})
     new_refresh_token = create_refresh_token(email=email)
 
-    # Update the existing token row
-    token_row.access_token = new_access_token
-    token_row.expires_at = get_access_token_expiry()
-    token_row.refresh_token = new_refresh_token
-    token_row.refresh_token_expires_at = get_refresh_token_expiry()
-    await db.flush()
+    await update_user_token_pair(
+        db,
+        token_id=token_row.id,
+        access_token=new_access_token,
+        expires_at=get_access_token_expiry(),
+        refresh_token=new_refresh_token,
+        refresh_token_expires_at=get_refresh_token_expiry(),
+    )
 
     return Token(access_token=new_access_token, refresh_token=new_refresh_token)
 
 
 @router.get("/me", response_model=UserResponse)
 @beartype
-async def get_me(current_user: CurrentUser, db: DbSession) -> UserResponse:
+async def get_me(current_user: CurrentUser, db: DbSessionDep) -> UserResponse:
     """Return the current user's profile with available credits."""
     available_credits = await get_user_total_credits(db, current_user.id)
 
@@ -213,15 +177,6 @@ async def get_me(current_user: CurrentUser, db: DbSession) -> UserResponse:
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 @beartype
-async def logout(
-    current_user: CurrentUser,
-    db: DbSession,
-) -> None:
+async def logout(current_user: CurrentUser, db: DbSessionDep) -> None:
     """Revoke all tokens for the current user."""
-    result = await db.execute(
-        select(UserToken).where(UserToken.user_id == current_user.id)
-    )
-    tokens = result.scalars().all()
-    for token in tokens:
-        await db.delete(token)
-    await db.flush()
+    await delete_user_tokens_by_user_id(db, current_user.id)

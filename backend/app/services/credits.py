@@ -1,17 +1,17 @@
 from __future__ import annotations
 
 from decimal import Decimal
+from typing import cast
 
 from beartype import beartype
-from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.credit import Credit
+from app.database import DbSession
+from app.models.credit import Credit, credit_from_row
 
 
 @beartype
 async def create_credit(
-    db: AsyncSession,
+    db: DbSession,
     *,
     user_id: int,
     amount: Decimal,
@@ -21,35 +21,57 @@ async def create_credit(
     transaction_id: str | None = None,
 ) -> Credit:
     """Insert a signed credit transaction row."""
-    credit = Credit(
-        user_id=user_id,
-        amount=amount,
-        type=credit_type,
-        description=description,
-        job_id=job_id,
-        transaction_id=transaction_id,
+    row = await db.fetchrow(
+        """
+        INSERT INTO credits (
+            user_id,
+            amount,
+            type,
+            description,
+            job_id,
+            transaction_id
+        )
+        VALUES ($1, $2, $3, $4, $5, $6)
+        RETURNING
+            id,
+            user_id,
+            amount,
+            type,
+            description,
+            job_id,
+            transaction_id,
+            created_at,
+            updated_at
+        """,
+        user_id,
+        amount,
+        credit_type,
+        description,
+        job_id,
+        transaction_id,
     )
-    db.add(credit)
-    await db.flush()
-    await db.refresh(credit)
-    return credit
+    if row is None:
+        raise RuntimeError("Failed to create credit transaction")
+    return credit_from_row(row)
 
 
 @beartype
-async def get_user_total_credits(db: AsyncSession, user_id: int) -> Decimal:
-    """Return current balance as SUM(amount) -- never cached."""
-    result = await db.execute(
-        select(func.coalesce(func.sum(Credit.amount), Decimal("0"))).where(
-            Credit.user_id == user_id
-        )
+async def get_user_total_credits(db: DbSession, user_id: int) -> Decimal:
+    """Return current balance as SUM(amount)."""
+    value = await db.fetchval(
+        """
+        SELECT COALESCE(SUM(amount), 0)
+        FROM credits
+        WHERE user_id = $1
+        """,
+        user_id,
     )
-    total: Decimal = result.scalar_one()
-    return total
+    return cast(Decimal, value)
 
 
 @beartype
 async def get_user_credits(
-    db: AsyncSession,
+    db: DbSession,
     user_id: int,
     *,
     page: int = 1,
@@ -57,40 +79,103 @@ async def get_user_credits(
     credit_type: str | None = None,
 ) -> tuple[list[Credit], int]:
     """Return paginated credit history with optional type filter."""
-    query = select(Credit).where(Credit.user_id == user_id)
-    count_query = select(func.count(Credit.id)).where(Credit.user_id == user_id)
+    offset = (page - 1) * per_page
 
-    if credit_type is not None:
-        query = query.where(Credit.type == credit_type)
-        count_query = count_query.where(Credit.type == credit_type)
+    if credit_type is None:
+        rows = await db.fetch(
+            """
+            SELECT
+                id,
+                user_id,
+                amount,
+                type,
+                description,
+                job_id,
+                transaction_id,
+                created_at,
+                updated_at
+            FROM credits
+            WHERE user_id = $1
+            ORDER BY created_at DESC
+            OFFSET $2
+            LIMIT $3
+            """,
+            user_id,
+            offset,
+            per_page,
+        )
+        total_value = await db.fetchval(
+            """
+            SELECT COUNT(*)
+            FROM credits
+            WHERE user_id = $1
+            """,
+            user_id,
+        )
+    else:
+        rows = await db.fetch(
+            """
+            SELECT
+                id,
+                user_id,
+                amount,
+                type,
+                description,
+                job_id,
+                transaction_id,
+                created_at,
+                updated_at
+            FROM credits
+            WHERE user_id = $1 AND type = $2
+            ORDER BY created_at DESC
+            OFFSET $3
+            LIMIT $4
+            """,
+            user_id,
+            credit_type,
+            offset,
+            per_page,
+        )
+        total_value = await db.fetchval(
+            """
+            SELECT COUNT(*)
+            FROM credits
+            WHERE user_id = $1 AND type = $2
+            """,
+            user_id,
+            credit_type,
+        )
 
-    query = query.order_by(Credit.created_at.desc())
-    query = query.offset((page - 1) * per_page).limit(per_page)
-
-    result = await db.execute(query)
-    items = list(result.scalars().all())
-
-    count_result = await db.execute(count_query)
-    total: int = count_result.scalar_one()
-
-    return items, total
+    return [credit_from_row(row) for row in rows], cast(int, total_value)
 
 
 @beartype
-async def check_transaction_exists(db: AsyncSession, transaction_id: str) -> bool:
-    """Check if a transaction_id already exists (for payment deduplication)."""
-    result = await db.execute(
-        select(func.count(Credit.id)).where(Credit.transaction_id == transaction_id)
+async def check_transaction_exists(db: DbSession, transaction_id: str) -> bool:
+    """Check if a payment transaction was already processed."""
+    value = await db.fetchval(
+        """
+        SELECT EXISTS(
+            SELECT 1
+            FROM credits
+            WHERE transaction_id = $1
+        )
+        """,
+        transaction_id,
     )
-    count: int = result.scalar_one()
-    return count > 0
+    return bool(value)
 
 
 @beartype
-async def user_has_credits(db: AsyncSession, user_id: int) -> bool:
-    """Check if a user has any credit rows (for signup bonus dedup)."""
-    result = await db.execute(
-        select(func.count(Credit.id)).where(Credit.user_id == user_id)
+async def user_has_credits(db: DbSession, user_id: int) -> bool:
+    """Check whether a user already has credit rows."""
+    value = await db.fetchval(
+        """
+        SELECT EXISTS(
+            SELECT 1
+            FROM credits
+            WHERE user_id = $1
+        )
+        """,
+        user_id,
     )
-    count: int = result.scalar_one()
-    return count > 0
+    return bool(value)

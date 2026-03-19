@@ -7,9 +7,8 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 COPY pyproject.toml uv.lock* ./
 RUN uv sync --frozen --no-dev --no-group dev
 
-COPY alembic.ini ./
-COPY alembic/ ./alembic/
 COPY app/ ./app/
+COPY migrations/ ./migrations/
 
 EXPOSE 8000
 
