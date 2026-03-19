@@ -145,21 +145,12 @@
     }
   },
   "auth": {
-    "loginTitle": "Welcome Back",
+    "loginTitle": "Welcome",
     "loginSubtitle": "Sign in to your account to continue",
-    "registerTitle": "Create Account",
-    "registerSubtitle": "Join thousands of users building amazing things",
-    "email": "Email",
-    "password": "Password",
-    "confirmPassword": "Confirm Password",
-    "forgotPassword": "Forgot password?",
-    "noAccount": "Don't have an account?",
-    "hasAccount": "Already have an account?",
-    "loginButton": "Sign In",
-    "registerButton": "Create Account",
-    "emailPlaceholder": "you@example.com",
-    "passwordPlaceholder": "Enter your password",
-    "confirmPasswordPlaceholder": "Confirm your password"
+    "signInWithGoogle": "Sign in with Google",
+    "signingIn": "Signing you in...",
+    "backToLogin": "Back to sign in",
+    "redirecting": "Redirecting..."
   },
   "dashboard": {
     "title": "Dashboard",

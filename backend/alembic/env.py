@@ -12,7 +12,7 @@ from app.config import settings
 from app.database import Base
 
 # Import all models so that Base.metadata is fully populated
-from app.models import Credit, Job, User  # noqa: F401
+from app.models import Credit, Job, User, UserToken  # noqa: F401
 
 # This is the Alembic Config object
 config = context.config

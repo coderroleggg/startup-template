@@ -98,20 +98,12 @@ export default function Header() {
                   {t("logout")}
                 </button>
               ) : (
-                <>
                   <Link
-                    href="/login"
-                    className="px-4 py-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors"
-                  >
-                    {t("login")}
-                  </Link>
-                  <Link
-                    href="/register"
-                    className="px-4 py-2.5 text-sm font-semibold text-white bg-primary rounded-xl hover:bg-primary-light transition-colors"
-                  >
-                    {t("register")}
-                  </Link>
-                </>
+                  href="/login"
+                  className="px-4 py-2.5 text-sm font-semibold text-white bg-primary rounded-xl hover:bg-primary-light transition-colors"
+                >
+                  {t("login")}
+                </Link>
               )}
             </div>
 
@@ -167,22 +159,13 @@ export default function Header() {
                     {t("logout")}
                   </button>
                 ) : (
-                  <>
-                    <Link
-                      href="/login"
-                      onClick={() => setMobileOpen(false)}
-                      className="block px-4 py-3 rounded-xl text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-lighter"
-                    >
-                      {t("login")}
-                    </Link>
-                    <Link
-                      href="/register"
-                      onClick={() => setMobileOpen(false)}
-                      className="block px-4 py-3 rounded-xl text-sm font-semibold text-white bg-primary text-center"
-                    >
-                      {t("register")}
-                    </Link>
-                  </>
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="block px-4 py-3 rounded-xl text-sm font-semibold text-white bg-primary text-center"
+                  >
+                    {t("login")}
+                  </Link>
                 )}
               </div>
             </div>

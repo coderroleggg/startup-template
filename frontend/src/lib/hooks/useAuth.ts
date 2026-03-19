@@ -1,9 +1,19 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { type User, type AuthState, fetchUser, removeToken } from "../auth";
+import {
+  type User,
+  type AuthState,
+  fetchUser,
+  signInWithGoogle,
+  logout as authLogout,
+} from "../auth";
 
-export function useAuth(): AuthState & { refresh: () => Promise<void>; logout: () => void } {
+export function useAuth(): AuthState & {
+  signIn: () => Promise<void>;
+  refresh: () => Promise<void>;
+  logout: () => void;
+} {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -14,10 +24,12 @@ export function useAuth(): AuthState & { refresh: () => Promise<void>; logout: (
     setIsLoading(false);
   }, []);
 
+  const signIn = useCallback(async () => {
+    await signInWithGoogle();
+  }, []);
+
   const logout = useCallback(() => {
-    removeToken();
-    setUser(null);
-    window.location.href = "/";
+    authLogout();
   }, []);
 
   useEffect(() => {
@@ -28,6 +40,7 @@ export function useAuth(): AuthState & { refresh: () => Promise<void>; logout: (
     user,
     isLoading,
     isAuthenticated: !!user,
+    signIn,
     refresh,
     logout,
   };

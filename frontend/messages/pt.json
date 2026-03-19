@@ -145,21 +145,12 @@
     }
   },
   "auth": {
-    "loginTitle": "Bem-vindo de Volta",
+    "loginTitle": "Bem-vindo",
     "loginSubtitle": "Faca login para continuar",
-    "registerTitle": "Criar Conta",
-    "registerSubtitle": "Junte-se a milhares de usuarios criando coisas incriveis",
-    "email": "Email",
-    "password": "Senha",
-    "confirmPassword": "Confirmar senha",
-    "forgotPassword": "Esqueceu a senha?",
-    "noAccount": "Nao tem uma conta?",
-    "hasAccount": "Ja tem uma conta?",
-    "loginButton": "Entrar",
-    "registerButton": "Criar Conta",
-    "emailPlaceholder": "voce@exemplo.com",
-    "passwordPlaceholder": "Digite sua senha",
-    "confirmPasswordPlaceholder": "Confirme sua senha"
+    "signInWithGoogle": "Entrar com Google",
+    "signingIn": "Entrando...",
+    "backToLogin": "Voltar ao login",
+    "redirecting": "Redirecionando..."
   },
   "dashboard": {
     "title": "Painel de Controle",

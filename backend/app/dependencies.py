@@ -33,11 +33,15 @@ async def get_current_user(
     if payload is None:
         raise credentials_exception
 
-    user_id = payload.get("sub")
-    if user_id is None:
+    email = payload.get("sub")
+    if email is None or not isinstance(email, str):
         raise credentials_exception
 
-    result = await db.execute(select(User).where(User.id == int(user_id)))
+    # Reject refresh tokens used as access tokens
+    if payload.get("type") == "refresh":
+        raise credentials_exception
+
+    result = await db.execute(select(User).where(User.email == email))
     user = result.scalars().first()
 
     if user is None:

@@ -145,21 +145,12 @@
     }
   },
   "auth": {
-    "loginTitle": "С возвращением",
+    "loginTitle": "Добро пожаловать",
     "loginSubtitle": "Войдите в аккаунт для продолжения",
-    "registerTitle": "Создать аккаунт",
-    "registerSubtitle": "Присоединяйтесь к тысячам пользователей",
-    "email": "Email",
-    "password": "Пароль",
-    "confirmPassword": "Подтвердите пароль",
-    "forgotPassword": "Забыли пароль?",
-    "noAccount": "Нет аккаунта?",
-    "hasAccount": "Уже есть аккаунт?",
-    "loginButton": "Войти",
-    "registerButton": "Создать аккаунт",
-    "emailPlaceholder": "you@example.com",
-    "passwordPlaceholder": "Введите пароль",
-    "confirmPasswordPlaceholder": "Подтвердите пароль"
+    "signInWithGoogle": "Войти через Google",
+    "signingIn": "Выполняется вход...",
+    "backToLogin": "Вернуться ко входу",
+    "redirecting": "Перенаправление..."
   },
   "dashboard": {
     "title": "Панель управления",

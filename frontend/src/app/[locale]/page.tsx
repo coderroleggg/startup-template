@@ -92,7 +92,7 @@ export default function HomePage() {
             className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
             <Link
-              href="/register"
+              href="/login"
               className="group relative px-8 py-4 bg-gradient-to-r from-primary to-primary-light text-white font-semibold rounded-2xl hover:shadow-2xl hover:shadow-primary/30 transition-all text-base"
             >
               <span className="relative z-10">{t("cta")}</span>
@@ -205,10 +205,10 @@ export default function HomePage() {
                   {t("heroSubtitle")}
                 </p>
                 <Link
-                  href="/register"
+                  href="/login"
                   className="inline-flex px-8 py-4 bg-gradient-to-r from-primary to-primary-light text-white font-semibold rounded-2xl hover:shadow-2xl hover:shadow-primary/30 transition-all text-base"
                 >
-                  {tc("register")}
+                  {tc("login")}
                 </Link>
               </div>
             </div>

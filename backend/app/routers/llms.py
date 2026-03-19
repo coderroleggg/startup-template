@@ -13,49 +13,70 @@ All endpoints are relative to the API base URL.
 
 ---
 
-## Authentication
+## Authentication (Google OAuth)
 
-### POST /auth/register
-Register a new user account. Grants 0.5 welcome credits automatically.
+### GET /auth/google/login
+Get the Google OAuth authorization URL. Redirect the user to this URL to begin login.
 
-**Request Body (JSON):**
-- `email` (string, required): Valid email address
-- `password` (string, required): User password
-
-**Response (201):**
+**Response (200):**
 ```json
 {
-  "id": 1,
-  "email": "user@example.com",
-  "is_active": true,
-  "created_at": "2025-01-01T00:00:00",
-  "available_credits": "0.500000"
+  "auth_url": "https://accounts.google.com/o/oauth2/auth?client_id=...&redirect_uri=...&response_type=code&scope=openid+email+profile&access_type=offline&prompt=select_account"
 }
 ```
 
-**Errors:**
-- 409: Email already registered
+---
+
+### GET /auth/google/callback
+Google redirects here after the user authorizes. This endpoint redirects to the frontend with the authorization code.
+
+**Query Parameters:**
+- `code` (string, required): Authorization code from Google
+- `state` (string, optional): OAuth state parameter
+
+**Response:** 302 redirect to `{FRONTEND_URL}/auth/google/callback?code={code}`
 
 ---
 
-### POST /auth/login
-Authenticate and receive a JWT bearer token.
+### POST /auth/google/callback
+Exchange a Google authorization code for JWT access and refresh tokens.
+
+Creates a new user if the email doesn't exist, or updates name/picture/google_id if it does. Grants 0.5 welcome credits to new users.
 
 **Request Body (JSON):**
-- `email` (string, required): Registered email
-- `password` (string, required): Account password
+- `code` (string, required): Google OAuth authorization code
 
 **Response (200):**
 ```json
 {
   "access_token": "eyJ...",
+  "refresh_token": "eyJ...",
   "token_type": "bearer"
 }
 ```
 
 **Errors:**
-- 401: Invalid email or password
-- 403: Account deactivated
+- 400: Failed to exchange Google authorization code
+
+---
+
+### POST /auth/refresh
+Refresh an expired access token using a valid refresh token.
+
+**Request Body (JSON):**
+- `refresh_token` (string, required): A valid refresh token JWT
+
+**Response (200):**
+```json
+{
+  "access_token": "eyJ...",
+  "refresh_token": "eyJ...",
+  "token_type": "bearer"
+}
+```
+
+**Errors:**
+- 401: Invalid, expired, or revoked refresh token
 
 ---
 
@@ -70,11 +91,26 @@ Get the current user's profile including available credits balance.
 {
   "id": 1,
   "email": "user@example.com",
+  "name": "John Doe",
+  "profile_picture": "https://lh3.googleusercontent.com/...",
   "is_active": true,
   "created_at": "2025-01-01T00:00:00",
   "available_credits": "5.000000"
 }
 ```
+
+**Errors:**
+- 401: Invalid or expired token
+
+---
+
+### POST /auth/logout
+Revoke all tokens for the current user.
+
+**Headers:**
+- `Authorization: Bearer <token>` (required)
+
+**Response:** 204 No Content
 
 **Errors:**
 - 401: Invalid or expired token
@@ -301,6 +337,8 @@ Get the estimated cost of a job and whether the user can afford it.
 | business | 160 | 9990 | 99 |
 
 ## Notes
+- Authentication uses Google OAuth 2.0. No email/password login.
+- Access tokens are short-lived JWTs (subject: user email). Refresh tokens are long-lived.
 - Balance is always computed as SUM(amount) from the credits ledger -- never cached.
 - All monetary amounts use NUMERIC(18,6) precision.
 - JWT tokens are passed via Authorization: Bearer header.
