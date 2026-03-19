@@ -83,6 +83,9 @@
     "popular": "Most Popular",
     "buyNow": "Buy Now",
     "getStarted": "Get Started",
+    "processing": "Processing...",
+    "paymentError": "Failed to create the payment link.",
+    "loginRequired": "Log in to start checkout in one click.",
     "contactSales": "Contact Sales",
     "starter": {
       "name": "Starter",

@@ -76,6 +76,8 @@ async def create_yookassa_payment(
 async def create_lemonsqueezy_checkout(
     amount_usd: Decimal,
     description: str,
+    email: str | None = None,
+    name: str | None = None,
     metadata: dict[str, str] | None = None,
 ) -> dict[str, str]:
     """Create a LemonSqueezy checkout and return confirmation_url + checkout_id.
@@ -92,6 +94,8 @@ async def create_lemonsqueezy_checkout(
                     "description": description,
                 },
                 "checkout_data": {
+                    "email": email,
+                    "name": name,
                     "custom": metadata or {},
                 },
             },

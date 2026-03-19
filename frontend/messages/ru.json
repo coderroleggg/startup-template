@@ -83,6 +83,9 @@
     "popular": "Популярный",
     "buyNow": "Купить",
     "getStarted": "Начать",
+    "processing": "Обработка...",
+    "paymentError": "Не удалось создать ссылку на оплату.",
+    "loginRequired": "Войдите, чтобы запускать checkout в один клик.",
     "contactSales": "Связаться",
     "starter": {
       "name": "Стартовый",

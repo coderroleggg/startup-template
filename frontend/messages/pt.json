@@ -83,6 +83,9 @@
     "popular": "Mais Popular",
     "buyNow": "Comprar",
     "getStarted": "Comecar",
+    "processing": "Processando...",
+    "paymentError": "Nao foi possivel criar o link de pagamento.",
+    "loginRequired": "Entre para abrir o checkout com um clique.",
     "contactSales": "Falar com Vendas",
     "starter": {
       "name": "Iniciante",

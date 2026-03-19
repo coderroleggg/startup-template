@@ -86,6 +86,8 @@ async def generate_payment_link(
         result = await create_lemonsqueezy_checkout(
             amount_usd=Decimal(str(package["price_usd"])),
             description=description,
+            email=current_user.email,
+            name=current_user.name,
             metadata=metadata,
         )
         return GenerateLinkResponse(

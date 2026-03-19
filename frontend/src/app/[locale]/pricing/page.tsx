@@ -7,6 +7,9 @@ import { motion } from "framer-motion";
 import AnimatedSection from "@/components/AnimatedSection";
 import PricingCard from "@/components/PricingCard";
 import CurrencySelector from "@/components/CurrencySelector";
+import { apiClient } from "@/lib/api";
+import { useAuth } from "@/lib/hooks/useAuth";
+import { useAnalytics } from "@/lib/hooks/useAnalytics";
 
 const costItems = [
   "textGeneration",
@@ -19,11 +22,49 @@ const costItems = [
 
 export default function PricingPage() {
   const t = useTranslations("pricing");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
+  const analytics = useAnalytics();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [currency, setCurrency] = useState<"USD" | "RUB">(
     locale === "ru" ? "RUB" : "USD"
   );
+  const [loadingTier, setLoadingTier] = useState<
+    "starter" | "pro" | "business" | null
+  >(null);
+  const [error, setError] = useState("");
+
+  async function handleBuy(tier: "starter" | "pro" | "business"): Promise<void> {
+    if (authLoading) {
+      return;
+    }
+
+    if (!isAuthenticated) {
+      router.push("/login");
+      return;
+    }
+
+    setLoadingTier(tier);
+    setError("");
+    analytics.purchaseClick(tier);
+
+    const result = await apiClient.post<{
+      confirmation_url: string;
+      payment_provider: string;
+    }>("/payments/generate-link", {
+      currency,
+      package_id: tier,
+    });
+
+    if (result.data?.confirmation_url) {
+      window.location.href = result.data.confirmation_url;
+      return;
+    }
+
+    setError(result.error || t("paymentError"));
+    setLoadingTier(null);
+  }
 
   return (
     <div className="py-16 sm:py-24">
@@ -37,6 +78,20 @@ export default function PricingPage() {
             {t("subtitle")}
           </p>
           <CurrencySelector currency={currency} onChange={setCurrency} />
+          {error ? (
+            <p className="mt-4 text-sm text-danger">{error}</p>
+          ) : null}
+          {!authLoading && !isAuthenticated ? (
+            <p className="mt-3 text-sm text-text-muted">
+              {t("loginRequired")}{" "}
+              <button
+                onClick={() => router.push("/login")}
+                className="font-semibold text-primary transition-colors hover:text-primary-light cursor-pointer"
+              >
+                {tc("login")}
+              </button>
+            </p>
+          ) : null}
         </AnimatedSection>
 
         {/* Pricing Cards */}
@@ -45,7 +100,11 @@ export default function PricingPage() {
             <PricingCard
               tier="starter"
               currency={currency}
-              onBuy={() => router.push("/top-up")}
+              onBuy={() => handleBuy("starter")}
+              buttonLabel={
+                loadingTier === "starter" ? t("processing") : undefined
+              }
+              disabled={loadingTier !== null}
             />
           </AnimatedSection>
           <AnimatedSection delay={0.1}>
@@ -53,14 +112,20 @@ export default function PricingPage() {
               tier="pro"
               currency={currency}
               popular
-              onBuy={() => router.push("/top-up")}
+              onBuy={() => handleBuy("pro")}
+              buttonLabel={loadingTier === "pro" ? t("processing") : undefined}
+              disabled={loadingTier !== null}
             />
           </AnimatedSection>
           <AnimatedSection delay={0.2}>
             <PricingCard
               tier="business"
               currency={currency}
-              onBuy={() => router.push("/top-up")}
+              onBuy={() => handleBuy("business")}
+              buttonLabel={
+                loadingTier === "business" ? t("processing") : undefined
+              }
+              disabled={loadingTier !== null}
             />
           </AnimatedSection>
         </div>
