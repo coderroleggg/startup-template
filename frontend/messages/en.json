@@ -1,0 +1,254 @@
+{
+  "common": {
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "credits": "Credits",
+    "home": "Home",
+    "pricing": "Pricing",
+    "dashboard": "Dashboard",
+    "transactions": "Transactions",
+    "jobs": "Jobs",
+    "topUp": "Top up",
+    "loading": "Loading...",
+    "error": "Error",
+    "currency": "Currency",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "view": "View",
+    "close": "Close",
+    "search": "Search",
+    "noResults": "No results found",
+    "cookieConsent": "We use cookies to improve your experience. By continuing, you agree to our use of cookies.",
+    "acceptCookies": "Accept",
+    "rejectCookies": "Decline"
+  },
+  "home": {
+    "heroTitle": "Build Amazing Things",
+    "heroSubtitle": "Powerful credit-based platform that scales with your ambitions. Process jobs, manage pipelines, and deliver results at lightning speed.",
+    "cta": "Get Started",
+    "ctaSecondary": "View Pricing",
+    "features": {
+      "fast": {
+        "title": "Lightning Fast",
+        "description": "Process jobs in seconds with our optimized pipeline engine. No waiting, no bottlenecks."
+      },
+      "secure": {
+        "title": "Enterprise Security",
+        "description": "Bank-grade encryption and SOC2 compliance. Your data stays safe, always."
+      },
+      "scalable": {
+        "title": "Infinitely Scalable",
+        "description": "From prototype to production. Handles millions of jobs without breaking a sweat."
+      },
+      "credits": {
+        "title": "Pay As You Go",
+        "description": "Transparent credit-based pricing. Only pay for what you use, no hidden fees."
+      }
+    },
+    "howItWorks": {
+      "title": "How It Works",
+      "subtitle": "Three simple steps to get started",
+      "step1": {
+        "title": "Create Account",
+        "description": "Sign up in seconds and get free starter credits to explore the platform."
+      },
+      "step2": {
+        "title": "Submit Jobs",
+        "description": "Configure your pipeline and submit jobs through our intuitive interface or API."
+      },
+      "step3": {
+        "title": "Get Results",
+        "description": "Monitor progress in real-time and download results when they are ready."
+      }
+    },
+    "stats": {
+      "jobs": "Jobs Processed",
+      "users": "Active Users",
+      "uptime": "Uptime",
+      "speed": "Avg. Speed"
+    }
+  },
+  "pricing": {
+    "title": "Simple, Transparent Pricing",
+    "subtitle": "Choose the plan that fits your needs. No hidden fees, no surprises.",
+    "currency": "Currency",
+    "perCredit": "per credit",
+    "popular": "Most Popular",
+    "buyNow": "Buy Now",
+    "getStarted": "Get Started",
+    "contactSales": "Contact Sales",
+    "starter": {
+      "name": "Starter",
+      "credits": "5 credits",
+      "description": "Perfect for trying out the platform",
+      "priceUSD": "$5",
+      "priceRUB": "500 \u20BD",
+      "features": [
+        "5 credits included",
+        "Basic job types",
+        "Email support",
+        "7-day history"
+      ]
+    },
+    "pro": {
+      "name": "Pro",
+      "credits": "30 credits",
+      "description": "For professionals and growing teams",
+      "priceUSD": "$25",
+      "priceRUB": "2 500 \u20BD",
+      "features": [
+        "30 credits included",
+        "All job types",
+        "Priority support",
+        "30-day history",
+        "Pipeline builder",
+        "API access"
+      ]
+    },
+    "business": {
+      "name": "Business",
+      "credits": "160 credits",
+      "description": "For teams that need maximum power",
+      "priceUSD": "$99",
+      "priceRUB": "9 900 \u20BD",
+      "features": [
+        "160 credits included",
+        "All job types",
+        "Dedicated support",
+        "Unlimited history",
+        "Advanced pipelines",
+        "Full API access",
+        "Custom integrations",
+        "Team management"
+      ]
+    },
+    "costBreakdown": {
+      "title": "What Can You Do With Credits?",
+      "subtitle": "Transparent pricing for every operation",
+      "operation": "Operation",
+      "cost": "Credit Cost",
+      "items": {
+        "textGeneration": { "name": "Text Generation", "cost": "0.1" },
+        "imageGeneration": { "name": "Image Generation", "cost": "0.5" },
+        "videoGeneration": { "name": "Video Processing", "cost": "2.0" },
+        "audioTranscription": { "name": "Audio Transcription", "cost": "0.3" },
+        "dataAnalysis": { "name": "Data Analysis", "cost": "1.0" },
+        "apiCall": { "name": "API Call", "cost": "0.05" }
+      }
+    }
+  },
+  "auth": {
+    "loginTitle": "Welcome Back",
+    "loginSubtitle": "Sign in to your account to continue",
+    "registerTitle": "Create Account",
+    "registerSubtitle": "Join thousands of users building amazing things",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "loginButton": "Sign In",
+    "registerButton": "Create Account",
+    "emailPlaceholder": "you@example.com",
+    "passwordPlaceholder": "Enter your password",
+    "confirmPasswordPlaceholder": "Confirm your password"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome back",
+    "balance": "Available Credits",
+    "recentTransactions": "Recent Transactions",
+    "recentJobs": "Recent Jobs",
+    "quickActions": "Quick Actions",
+    "newJob": "New Job",
+    "topUpCredits": "Top Up Credits",
+    "viewAllTransactions": "View All Transactions",
+    "viewAllJobs": "View All Jobs",
+    "noTransactions": "No transactions yet",
+    "noJobs": "No jobs yet",
+    "stats": {
+      "totalJobs": "Total Jobs",
+      "completedJobs": "Completed",
+      "activeJobs": "Active",
+      "totalSpent": "Total Spent"
+    }
+  },
+  "transactions": {
+    "title": "Transaction History",
+    "subtitle": "View all your credit movements",
+    "date": "Date",
+    "type": "Type",
+    "description": "Description",
+    "amount": "Amount",
+    "job": "Related Job",
+    "noTransactions": "No transactions found",
+    "types": {
+      "PURCHASED": "Purchased",
+      "JOB": "Job Expense",
+      "BONUS": "Bonus",
+      "REGULAR": "System Credit",
+      "REFUND": "Refund"
+    },
+    "filters": {
+      "all": "All",
+      "income": "Income",
+      "expenses": "Expenses"
+    }
+  },
+  "jobs": {
+    "title": "Your Jobs",
+    "subtitle": "Manage and monitor your processing jobs",
+    "createNew": "Create New Job",
+    "noJobs": "No jobs found",
+    "status": {
+      "queued": "Queued",
+      "in_progress": "In Progress",
+      "completed": "Completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "columns": {
+      "id": "Job ID",
+      "type": "Type",
+      "status": "Status",
+      "created": "Created",
+      "updated": "Updated",
+      "cost": "Cost"
+    },
+    "detail": {
+      "input": "Input Data",
+      "output": "Result Data",
+      "error": "Error Message",
+      "retries": "Retries",
+      "pipeline": "Pipeline"
+    }
+  },
+  "topUp": {
+    "title": "Top Up Credits",
+    "subtitle": "Choose a package and add credits to your account",
+    "selectCurrency": "Select Currency",
+    "processing": "Processing...",
+    "buyButton": "Purchase"
+  },
+  "footer": {
+    "description": "Powerful credit-based platform for your projects. Build, process, and scale with ease.",
+    "product": "Product",
+    "company": "Company",
+    "legal": "Legal",
+    "about": "About",
+    "blog": "Blog",
+    "careers": "Careers",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "contact": "Contact",
+    "rights": "All rights reserved."
+  }
+}

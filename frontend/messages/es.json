@@ -1,0 +1,254 @@
+{
+  "common": {
+    "login": "Iniciar sesion",
+    "register": "Registrarse",
+    "logout": "Cerrar sesion",
+    "credits": "Creditos",
+    "home": "Inicio",
+    "pricing": "Precios",
+    "dashboard": "Panel",
+    "transactions": "Transacciones",
+    "jobs": "Trabajos",
+    "topUp": "Recargar",
+    "loading": "Cargando...",
+    "error": "Error",
+    "currency": "Moneda",
+    "back": "Atras",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "view": "Ver",
+    "close": "Cerrar",
+    "search": "Buscar",
+    "noResults": "No se encontraron resultados",
+    "cookieConsent": "Usamos cookies para mejorar tu experiencia. Al continuar, aceptas el uso de cookies.",
+    "acceptCookies": "Aceptar",
+    "rejectCookies": "Rechazar"
+  },
+  "home": {
+    "heroTitle": "Crea cosas increibles",
+    "heroSubtitle": "Plataforma basada en creditos que escala con tus ambiciones. Procesa trabajos, gestiona pipelines y obtiene resultados a la velocidad del rayo.",
+    "cta": "Comenzar",
+    "ctaSecondary": "Ver Precios",
+    "features": {
+      "fast": {
+        "title": "Velocidad Relampago",
+        "description": "Procesa trabajos en segundos con nuestro motor optimizado. Sin esperas, sin cuellos de botella."
+      },
+      "secure": {
+        "title": "Seguridad Empresarial",
+        "description": "Cifrado de nivel bancario y cumplimiento SOC2. Tus datos siempre estan seguros."
+      },
+      "scalable": {
+        "title": "Escalabilidad Infinita",
+        "description": "Del prototipo a produccion. Maneja millones de trabajos sin problemas."
+      },
+      "credits": {
+        "title": "Paga por Uso",
+        "description": "Precios transparentes basados en creditos. Solo pagas por lo que usas, sin cargos ocultos."
+      }
+    },
+    "howItWorks": {
+      "title": "Como Funciona",
+      "subtitle": "Tres simples pasos para comenzar",
+      "step1": {
+        "title": "Crea tu Cuenta",
+        "description": "Registrate en segundos y obtiene creditos gratuitos para explorar la plataforma."
+      },
+      "step2": {
+        "title": "Envia Trabajos",
+        "description": "Configura tu pipeline y envia trabajos a traves de nuestra interfaz intuitiva o API."
+      },
+      "step3": {
+        "title": "Obtiene Resultados",
+        "description": "Monitorea el progreso en tiempo real y descarga los resultados cuando esten listos."
+      }
+    },
+    "stats": {
+      "jobs": "Trabajos Procesados",
+      "users": "Usuarios Activos",
+      "uptime": "Disponibilidad",
+      "speed": "Vel. Promedio"
+    }
+  },
+  "pricing": {
+    "title": "Precios Simples y Transparentes",
+    "subtitle": "Elige el plan que se adapte a tus necesidades. Sin cargos ocultos.",
+    "currency": "Moneda",
+    "perCredit": "por credito",
+    "popular": "Mas Popular",
+    "buyNow": "Comprar",
+    "getStarted": "Comenzar",
+    "contactSales": "Contactar Ventas",
+    "starter": {
+      "name": "Inicial",
+      "credits": "5 creditos",
+      "description": "Perfecto para probar la plataforma",
+      "priceUSD": "$5",
+      "priceRUB": "500 \u20BD",
+      "features": [
+        "5 creditos incluidos",
+        "Tipos de trabajo basicos",
+        "Soporte por email",
+        "Historial de 7 dias"
+      ]
+    },
+    "pro": {
+      "name": "Pro",
+      "credits": "30 creditos",
+      "description": "Para profesionales y equipos en crecimiento",
+      "priceUSD": "$25",
+      "priceRUB": "2 500 \u20BD",
+      "features": [
+        "30 creditos incluidos",
+        "Todos los tipos de trabajo",
+        "Soporte prioritario",
+        "Historial de 30 dias",
+        "Constructor de pipelines",
+        "Acceso API"
+      ]
+    },
+    "business": {
+      "name": "Empresarial",
+      "credits": "160 creditos",
+      "description": "Para equipos que necesitan la maxima potencia",
+      "priceUSD": "$99",
+      "priceRUB": "9 900 \u20BD",
+      "features": [
+        "160 creditos incluidos",
+        "Todos los tipos de trabajo",
+        "Soporte dedicado",
+        "Historial ilimitado",
+        "Pipelines avanzados",
+        "Acceso completo API",
+        "Integraciones personalizadas",
+        "Gestion de equipo"
+      ]
+    },
+    "costBreakdown": {
+      "title": "Que Puedes Hacer con los Creditos?",
+      "subtitle": "Precios transparentes para cada operacion",
+      "operation": "Operacion",
+      "cost": "Costo en Creditos",
+      "items": {
+        "textGeneration": { "name": "Generacion de Texto", "cost": "0.1" },
+        "imageGeneration": { "name": "Generacion de Imagenes", "cost": "0.5" },
+        "videoGeneration": { "name": "Procesamiento de Video", "cost": "2.0" },
+        "audioTranscription": { "name": "Transcripcion de Audio", "cost": "0.3" },
+        "dataAnalysis": { "name": "Analisis de Datos", "cost": "1.0" },
+        "apiCall": { "name": "Llamada API", "cost": "0.05" }
+      }
+    }
+  },
+  "auth": {
+    "loginTitle": "Bienvenido de Vuelta",
+    "loginSubtitle": "Inicia sesion para continuar",
+    "registerTitle": "Crear Cuenta",
+    "registerSubtitle": "Unete a miles de usuarios creando cosas increibles",
+    "email": "Correo electronico",
+    "password": "Contrasena",
+    "confirmPassword": "Confirmar contrasena",
+    "forgotPassword": "Olvidaste tu contrasena?",
+    "noAccount": "No tienes una cuenta?",
+    "hasAccount": "Ya tienes una cuenta?",
+    "loginButton": "Iniciar Sesion",
+    "registerButton": "Crear Cuenta",
+    "emailPlaceholder": "tu@ejemplo.com",
+    "passwordPlaceholder": "Ingresa tu contrasena",
+    "confirmPasswordPlaceholder": "Confirma tu contrasena"
+  },
+  "dashboard": {
+    "title": "Panel de Control",
+    "welcome": "Bienvenido de vuelta",
+    "balance": "Creditos Disponibles",
+    "recentTransactions": "Transacciones Recientes",
+    "recentJobs": "Trabajos Recientes",
+    "quickActions": "Acciones Rapidas",
+    "newJob": "Nuevo Trabajo",
+    "topUpCredits": "Recargar Creditos",
+    "viewAllTransactions": "Ver Todas las Transacciones",
+    "viewAllJobs": "Ver Todos los Trabajos",
+    "noTransactions": "Sin transacciones aun",
+    "noJobs": "Sin trabajos aun",
+    "stats": {
+      "totalJobs": "Total de Trabajos",
+      "completedJobs": "Completados",
+      "activeJobs": "Activos",
+      "totalSpent": "Total Gastado"
+    }
+  },
+  "transactions": {
+    "title": "Historial de Transacciones",
+    "subtitle": "Ver todos los movimientos de creditos",
+    "date": "Fecha",
+    "type": "Tipo",
+    "description": "Descripcion",
+    "amount": "Monto",
+    "job": "Trabajo Relacionado",
+    "noTransactions": "No se encontraron transacciones",
+    "types": {
+      "PURCHASED": "Compra",
+      "JOB": "Gasto de Trabajo",
+      "BONUS": "Bonificacion",
+      "REGULAR": "Credito del Sistema",
+      "REFUND": "Reembolso"
+    },
+    "filters": {
+      "all": "Todos",
+      "income": "Ingresos",
+      "expenses": "Gastos"
+    }
+  },
+  "jobs": {
+    "title": "Tus Trabajos",
+    "subtitle": "Gestiona y monitorea tus trabajos de procesamiento",
+    "createNew": "Crear Nuevo Trabajo",
+    "noJobs": "No se encontraron trabajos",
+    "status": {
+      "queued": "En Cola",
+      "in_progress": "En Proceso",
+      "completed": "Completado",
+      "failed": "Fallido",
+      "cancelled": "Cancelado"
+    },
+    "columns": {
+      "id": "ID del Trabajo",
+      "type": "Tipo",
+      "status": "Estado",
+      "created": "Creado",
+      "updated": "Actualizado",
+      "cost": "Costo"
+    },
+    "detail": {
+      "input": "Datos de Entrada",
+      "output": "Datos de Resultado",
+      "error": "Mensaje de Error",
+      "retries": "Reintentos",
+      "pipeline": "Pipeline"
+    }
+  },
+  "topUp": {
+    "title": "Recargar Creditos",
+    "subtitle": "Elige un paquete y agrega creditos a tu cuenta",
+    "selectCurrency": "Seleccionar Moneda",
+    "processing": "Procesando...",
+    "buyButton": "Comprar"
+  },
+  "footer": {
+    "description": "Plataforma basada en creditos para tus proyectos. Crea, procesa y escala con facilidad.",
+    "product": "Producto",
+    "company": "Empresa",
+    "legal": "Legal",
+    "about": "Acerca de",
+    "blog": "Blog",
+    "careers": "Carreras",
+    "privacy": "Politica de Privacidad",
+    "terms": "Terminos de Servicio",
+    "contact": "Contacto",
+    "rights": "Todos los derechos reservados."
+  }
+}
