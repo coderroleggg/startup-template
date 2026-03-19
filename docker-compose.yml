@@ -1,12 +1,11 @@
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: startup_db
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -16,17 +15,21 @@ services:
       retries: 10
 
   backend:
-    build: ./backend
-    ports:
-      - "8000:8000"
+    build:
+      context: ./backend
+    restart: unless-stopped
     env_file:
       - .env
     depends_on:
       db:
         condition: service_healthy
+    expose:
+      - "8000"
 
   worker:
-    build: ./worker
+    build:
+      context: ./worker
+    restart: unless-stopped
     env_file:
       - .env
     depends_on:
@@ -34,13 +37,22 @@ services:
         condition: service_healthy
 
   frontend:
-    build: ./frontend
-    ports:
-      - "3000:3000"
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_PLAUSIBLE_DOMAIN: ${NEXT_PUBLIC_PLAUSIBLE_DOMAIN}
+        NEXT_PUBLIC_GTM_ID: ${NEXT_PUBLIC_GTM_ID}
+        NEXT_PUBLIC_YM_ID: ${NEXT_PUBLIC_YM_ID}
+    restart: unless-stopped
     env_file:
       - .env
+    environment:
+      HOSTNAME: 0.0.0.0
     depends_on:
       - backend
+    expose:
+      - "3000"
 
 volumes:
   postgres_data:
