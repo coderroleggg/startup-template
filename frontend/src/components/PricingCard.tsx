@@ -9,6 +9,7 @@ interface PricingCardProps {
   popular?: boolean;
   onBuy?: () => void;
   buttonLabel?: string;
+  disabled?: boolean;
 }
 
 export default function PricingCard({
@@ -17,6 +18,7 @@ export default function PricingCard({
   popular = false,
   onBuy,
   buttonLabel,
+  disabled = false,
 }: PricingCardProps) {
   const t = useTranslations("pricing");
 
@@ -92,11 +94,12 @@ export default function PricingCard({
 
         <button
           onClick={onBuy}
-          className={`w-full py-3.5 px-6 rounded-xl font-semibold text-sm transition-all cursor-pointer ${
+          disabled={disabled}
+          className={`w-full py-3.5 px-6 rounded-xl font-semibold text-sm transition-all ${
             popular
               ? "bg-gradient-to-r from-primary to-primary-light text-white hover:shadow-lg hover:shadow-primary/25"
               : "bg-surface-lighter text-text-primary border border-border hover:border-primary/40 hover:text-primary"
-          }`}
+          } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
         >
           {buttonLabel || (popular ? t("buyNow") : t("getStarted"))}
         </button>

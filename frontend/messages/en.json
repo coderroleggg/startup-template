@@ -199,6 +199,17 @@
     "subtitle": "Manage and monitor your processing jobs",
     "createNew": "Create New Job",
     "noJobs": "No jobs found",
+    "createForm": {
+      "title": "Create Example Job",
+      "subtitle": "Submit a demo worker task that echoes your message back in the result.",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Enter the payload for the example task",
+      "costHint": "Cost: 0.1 credits",
+      "submit": "Create Job",
+      "submitting": "Creating...",
+      "validationMessage": "Enter a message before creating the job.",
+      "submitError": "Failed to create the job."
+    },
     "status": {
       "queued": "Queued",
       "in_progress": "In Progress",
@@ -226,6 +237,8 @@
     "title": "Top Up Credits",
     "subtitle": "Choose a package and add credits to your account",
     "selectCurrency": "Select Currency",
+    "loginRequired": "You need to be logged in to purchase credits.",
+    "paymentError": "Failed to create the payment link.",
     "processing": "Processing...",
     "buyButton": "Purchase"
   },

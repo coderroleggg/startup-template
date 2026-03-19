@@ -11,9 +11,9 @@ import { Link } from "@/i18n/navigation";
 import { useAnalytics } from "@/lib/hooks/useAnalytics";
 
 const plans = [
-  { tier: "starter" as const, credits: 5, priceUSD: 500, priceRUB: 50000 },
-  { tier: "pro" as const, credits: 30, priceUSD: 2500, priceRUB: 250000 },
-  { tier: "business" as const, credits: 160, priceUSD: 9900, priceRUB: 990000 },
+  { tier: "starter" as const },
+  { tier: "pro" as const },
+  { tier: "business" as const },
 ];
 
 export default function TopUpPage() {
@@ -26,30 +26,30 @@ export default function TopUpPage() {
     locale === "ru" ? "RUB" : "USD"
   );
   const [loading, setLoading] = useState<string | null>(null);
+  const [error, setError] = useState("");
 
-  async function handleBuy(tier: string, credits: number) {
+  async function handleBuy(tier: string) {
     setLoading(tier);
+    setError("");
     analytics.purchaseClick(tier);
 
-    const plan = plans.find((p) => p.tier === tier);
-    if (!plan) return;
-
-    const amount = currency === "USD" ? plan.priceUSD : plan.priceRUB;
-
-    const result = await apiClient.post<{ confirmation_url: string }>(
+    const result = await apiClient.post<{
+      confirmation_url: string;
+      payment_provider: string;
+    }>(
       "/payments/generate-link",
       {
         currency,
-        amount,
-        credits,
-        plan: tier,
+        package_id: tier,
       }
     );
 
     if (result.data?.confirmation_url) {
       window.location.href = result.data.confirmation_url;
+      return;
     }
 
+    setError(result.error || t("paymentError"));
     setLoading(null);
   }
 
@@ -68,7 +68,7 @@ export default function TopUpPage() {
                 {tc("login")}
               </h2>
               <p className="text-text-muted mb-6">
-                You need to be logged in to purchase credits.
+                {t("loginRequired")}
               </p>
               <Link
                 href="/login"
@@ -99,6 +99,9 @@ export default function TopUpPage() {
             </span>
             <CurrencySelector currency={currency} onChange={setCurrency} />
           </div>
+          {error ? (
+            <p className="mt-4 text-sm text-danger">{error}</p>
+          ) : null}
         </AnimatedSection>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
@@ -108,10 +111,11 @@ export default function TopUpPage() {
                 tier={plan.tier}
                 currency={currency}
                 popular={plan.tier === "pro"}
-                onBuy={() => handleBuy(plan.tier, plan.credits)}
+                onBuy={() => handleBuy(plan.tier)}
                 buttonLabel={
                   loading === plan.tier ? t("processing") : t("buyButton")
                 }
+                disabled={loading !== null}
               />
             </AnimatedSection>
           ))}

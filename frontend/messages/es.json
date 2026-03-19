@@ -199,6 +199,17 @@
     "subtitle": "Gestiona y monitorea tus trabajos de procesamiento",
     "createNew": "Crear Nuevo Trabajo",
     "noJobs": "No se encontraron trabajos",
+    "createForm": {
+      "title": "Crear Trabajo de Ejemplo",
+      "subtitle": "Envía una tarea de demostración al worker y este devolverá tu mensaje en el resultado.",
+      "messageLabel": "Mensaje",
+      "messagePlaceholder": "Ingresa el payload para example_task",
+      "costHint": "Costo: 0.1 créditos",
+      "submit": "Crear Trabajo",
+      "submitting": "Creando...",
+      "validationMessage": "Ingresa un mensaje antes de crear el trabajo.",
+      "submitError": "No se pudo crear el trabajo."
+    },
     "status": {
       "queued": "En Cola",
       "in_progress": "En Proceso",
@@ -226,6 +237,8 @@
     "title": "Recargar Creditos",
     "subtitle": "Elige un paquete y agrega creditos a tu cuenta",
     "selectCurrency": "Seleccionar Moneda",
+    "loginRequired": "Debes iniciar sesión para comprar créditos.",
+    "paymentError": "No se pudo crear el enlace de pago.",
     "processing": "Procesando...",
     "buyButton": "Comprar"
   },

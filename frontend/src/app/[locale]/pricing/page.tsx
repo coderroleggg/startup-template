@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { motion } from "framer-motion";
 import AnimatedSection from "@/components/AnimatedSection";
 import PricingCard from "@/components/PricingCard";
@@ -20,6 +20,7 @@ const costItems = [
 export default function PricingPage() {
   const t = useTranslations("pricing");
   const locale = useLocale();
+  const router = useRouter();
   const [currency, setCurrency] = useState<"USD" | "RUB">(
     locale === "ru" ? "RUB" : "USD"
   );
@@ -41,18 +42,26 @@ export default function PricingPage() {
         {/* Pricing Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto mb-24">
           <AnimatedSection delay={0}>
-            <PricingCard tier="starter" currency={currency} />
+            <PricingCard
+              tier="starter"
+              currency={currency}
+              onBuy={() => router.push("/top-up")}
+            />
           </AnimatedSection>
           <AnimatedSection delay={0.1}>
             <PricingCard
               tier="pro"
               currency={currency}
               popular
-              onBuy={() => {}}
+              onBuy={() => router.push("/top-up")}
             />
           </AnimatedSection>
           <AnimatedSection delay={0.2}>
-            <PricingCard tier="business" currency={currency} />
+            <PricingCard
+              tier="business"
+              currency={currency}
+              onBuy={() => router.push("/top-up")}
+            />
           </AnimatedSection>
         </div>
 

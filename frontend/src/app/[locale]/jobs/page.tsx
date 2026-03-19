@@ -8,6 +8,7 @@ import AnimatedSection from "@/components/AnimatedSection";
 import JobStatusBadge from "@/components/JobStatusBadge";
 import { apiClient, type PaginatedResponse, toNumber } from "@/lib/api";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { useAnalytics } from "@/lib/hooks/useAnalytics";
 
 interface Job {
   id: string;
@@ -26,27 +27,60 @@ export default function JobsPage() {
   const t = useTranslations("jobs");
   const tc = useTranslations("common");
   const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const analytics = useAnalytics();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [jobMessage, setJobMessage] = useState("");
+  const [createLoading, setCreateLoading] = useState(false);
+  const [createError, setCreateError] = useState("");
+
+  async function loadJobs(): Promise<void> {
+    setLoading(true);
+    const result = await apiClient.get<PaginatedResponse<RawJob>>("/jobs");
+    if (result.data) {
+      setJobs(
+        result.data.items.map((job) => ({
+          ...job,
+          required_credits: toNumber(job.required_credits),
+        }))
+      );
+    }
+    setLoading(false);
+  }
+
+  async function handleCreateJob(): Promise<void> {
+    const message = jobMessage.trim();
+    if (!message) {
+      setCreateError(t("createForm.validationMessage"));
+      return;
+    }
+
+    setCreateLoading(true);
+    setCreateError("");
+
+    const result = await apiClient.post<{ id: string }>("/jobs", {
+      type: "example_task",
+      input_data: { message },
+      required_credits: 0.1,
+    });
+
+    if (result.data) {
+      analytics.jobCreated("example_task");
+      setJobMessage("");
+      setShowCreateForm(false);
+      setCreateLoading(false);
+      await loadJobs();
+      return;
+    }
+
+    setCreateError(result.error || t("createForm.submitError"));
+    setCreateLoading(false);
+  }
 
   useEffect(() => {
     if (!isAuthenticated) return;
-
-    async function load() {
-      setLoading(true);
-      const result = await apiClient.get<PaginatedResponse<RawJob>>("/jobs");
-      if (result.data) {
-        setJobs(
-          result.data.items.map((job) => ({
-            ...job,
-            required_credits: toNumber(job.required_credits),
-          }))
-        );
-      }
-      setLoading(false);
-    }
-
-    load();
+    loadJobs();
   }, [isAuthenticated]);
 
   if (!authLoading && !isAuthenticated) {
@@ -86,13 +120,73 @@ export default function JobsPage() {
             </h1>
             <p className="text-text-muted">{t("subtitle")}</p>
           </div>
-          <button className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-primary to-primary-light text-white rounded-xl text-sm font-semibold hover:shadow-lg hover:shadow-primary/20 transition-all cursor-pointer">
+          <button
+            onClick={() => {
+              setShowCreateForm((current) => !current);
+              setCreateError("");
+            }}
+            className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-primary to-primary-light text-white rounded-xl text-sm font-semibold hover:shadow-lg hover:shadow-primary/20 transition-all cursor-pointer"
+          >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
             {t("createNew")}
           </button>
         </AnimatedSection>
+
+        {showCreateForm ? (
+          <AnimatedSection delay={0.05} className="mb-8">
+            <div className="glass rounded-2xl p-6">
+              <div className="mb-4">
+                <h2 className="text-xl font-bold text-text-primary mb-1">
+                  {t("createForm.title")}
+                </h2>
+                <p className="text-sm text-text-muted">
+                  {t("createForm.subtitle")}
+                </p>
+              </div>
+
+              <label className="block mb-3 text-sm font-medium text-text-secondary">
+                {t("createForm.messageLabel")}
+              </label>
+              <textarea
+                value={jobMessage}
+                onChange={(event) => setJobMessage(event.target.value)}
+                rows={4}
+                placeholder={t("createForm.messagePlaceholder")}
+                className="w-full rounded-xl border border-border bg-surface-lighter px-4 py-3 text-sm text-text-primary outline-none transition-colors focus:border-primary/50"
+              />
+
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-text-muted">
+                  {t("createForm.costHint")}
+                </p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => {
+                      setShowCreateForm(false);
+                      setCreateError("");
+                    }}
+                    className="px-4 py-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+                  >
+                    {tc("cancel")}
+                  </button>
+                  <button
+                    onClick={handleCreateJob}
+                    disabled={createLoading}
+                    className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {createLoading ? t("createForm.submitting") : t("createForm.submit")}
+                  </button>
+                </div>
+              </div>
+
+              {createError ? (
+                <p className="mt-4 text-sm text-danger">{createError}</p>
+              ) : null}
+            </div>
+          </AnimatedSection>
+        ) : null}
 
         <AnimatedSection delay={0.1}>
           <div className="glass rounded-2xl overflow-hidden">
