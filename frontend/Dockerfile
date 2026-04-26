@@ -2,8 +2,6 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-RUN npm install -g npm@latest
-
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000
 ARG NEXT_PUBLIC_PLAUSIBLE_DOMAIN=localhost
 ARG NEXT_PUBLIC_GTM_ID=
